@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Guía Interactiva de Papiroflexia · Juliana Henao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --ink:#1a1207;--paper:#fdf8f0;--paper2:#f5ede0;
+    --red:#c0392b;--gold:#b8860b;--muted:#7a6a55;--accent:#2c5f5d;
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Cormorant Garamond',serif;background:var(--paper);color:var(--ink)}
+  .app{min-height:100vh;position:relative;overflow-x:hidden}
+  .app::before{
+    content:'';position:fixed;inset:0;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;
+  }
+
+  /* PROGRESS */
+  #progress-bar{position:fixed;top:0;left:0;z-index:200;height:2px;background:var(--red);width:0%;transition:width 0.1s}
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1rem 2rem;
+    background:rgba(253,248,240,0.88);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(26,18,7,0.08);
+  }
+  .nav-logo{font-family:'Noto Serif JP',serif;font-size:1.1rem;font-weight:700;color:var(--red);letter-spacing:0.1em}
+  .nav-items{display:flex;gap:0.25rem;list-style:none;flex-wrap:wrap;justify-content:flex-end}
+  .nav-items button{
+    background:none;border:none;cursor:pointer;
+    font-family:'DM Mono',monospace;font-size:0.6rem;
+    letter-spacing:0.15em;text-transform:uppercase;
+    color:var(--muted);padding:0.4rem 0.75rem;
+    border-radius:2rem;transition:all 0.2s;
+  }
+  .nav-items button:hover,.nav-items button.active{background:var(--ink);color:var(--paper)}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    position:relative;padding:2rem;
+    background:linear-gradient(160deg,#fdf8f0 0%,#f0e6d3 60%,#e8d5b8 100%);
+    overflow:hidden;
+  }
+  .hero-kanji{
+    position:absolute;font-family:'Noto Serif JP',serif;font-weight:700;
+    color:rgba(26,18,7,0.04);font-size:clamp(12rem,30vw,22rem);
+    line-height:1;user-select:none;letter-spacing:-0.02em;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+  }
+  .hero-lines{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+    background-image:repeating-linear-gradient(0deg,transparent,transparent 47px,rgba(26,18,7,0.04) 48px);
+    pointer-events:none;
+  }
+  .hero-content{position:relative;z-index:1;text-align:center;max-width:700px}
+  .hero-tag{
+    font-family:'DM Mono',monospace;font-size:0.7rem;
+    letter-spacing:0.25em;color:var(--red);text-transform:uppercase;
+    margin-bottom:1.5rem;display:block;
+  }
+  .hero-title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(3.5rem,8vw,7rem);font-weight:300;
+    line-height:0.95;letter-spacing:-0.03em;color:var(--ink);margin-bottom:1rem;
+  }
+  .hero-title em{font-style:italic;color:var(--red)}
+  .hero-subtitle{
+    font-family:'Noto Serif JP',serif;font-size:1.1rem;font-weight:300;
+    color:var(--muted);margin-bottom:2.5rem;letter-spacing:0.1em;
+  }
+  .hero-desc{
+    font-size:1.1rem;line-height:1.8;color:var(--muted);
+    max-width:520px;margin:0 auto 3rem;font-weight:300;
+  }
+  .hero-scroll{
+    display:inline-flex;align-items:center;gap:0.75rem;
+    font-family:'DM Mono',monospace;font-size:0.65rem;
+    letter-spacing:0.2em;text-transform:uppercase;
+    color:var(--muted);cursor:pointer;background:none;border:none;
+    animation:float 3s ease-in-out infinite;
+  }
+  .crane-svg{
+    width:120px;height:120px;margin:0 auto 2rem;display:block;
+    filter:drop-shadow(4px 8px 20px rgba(192,57,43,0.15));
+    animation:crane-float 4s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+  @keyframes crane-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+
+  /* SECTIONS */
+  .section{max-width:900px;margin:0 auto;padding:5rem 2rem;position:relative;z-index:1}
+  .section-label{
+    font-family:'DM Mono',monospace;font-size:0.65rem;
+    letter-spacing:0.3em;text-transform:uppercase;color:var(--red);
+    margin-bottom:1rem;display:flex;align-items:center;gap:1rem;
+  }
+  .section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--red),transparent)}
+  .section-title{
+    font-size:clamp(2rem,4vw,3.5rem);font-weight:300;
+    line-height:1.1;letter-spacing:-0.02em;color:var(--ink);margin-bottom:2rem;
+  }
+  .section-title em{color:var(--red);font-style:italic}
+  .body-text{font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:1.5rem;font-weight:300}
+
+  /* CARDS */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin:3rem 0}
+  .card{
+    background:var(--paper2);border:1px solid rgba(26,18,7,0.08);
+    padding:2rem;position:relative;transition:transform 0.3s,box-shadow 0.3s;cursor:default;
+  }
+  .card::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--red);transition:height 0.3s}
+  .card:hover::before{height:100%}
+  .card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(26,18,7,0.1)}
+  .card-num{font-family:'DM Mono',monospace;font-size:2rem;color:rgba(26,18,7,0.08);margin-bottom:0.75rem;line-height:1}
+  .card-num.emoji{font-size:2.5rem}
+  .card-title{font-size:1.15rem;font-weight:600;color:var(--ink);margin-bottom:0.5rem;letter-spacing:-0.01em}
+  .card-text{font-size:0.92rem;line-height:1.7;color:var(--muted)}
+
+  /* TIMELINE */
+  .timeline{margin:3rem 0}
+  .timeline-item{
+    display:grid;grid-template-columns:100px 1fr;gap:2rem;
+    margin-bottom:2.5rem;padding-bottom:2.5rem;
+    border-bottom:1px solid rgba(26,18,7,0.06);
+    opacity:0;transform:translateX(-20px);transition:all 0.5s ease;
+  }
+  .timeline-item.visible{opacity:1;transform:translateX(0)}
+  .timeline-year{font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--red);text-align:right;padding-top:0.25rem;letter-spacing:0.1em}
+  .timeline-content h3{font-size:1.2rem;font-weight:600;color:var(--ink);margin-bottom:0.4rem;letter-spacing:-0.01em}
+  .timeline-content p{font-size:0.95rem;line-height:1.75;color:var(--muted)}
+
+  /* BENEFITS */
+  .benefits-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:2rem 0}
+  .benefit-group h3{
+    font-family:'DM Mono',monospace;font-size:0.65rem;
+    letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);
+    margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid var(--accent);
+  }
+  .benefit-item{display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:0.75rem;font-size:0.95rem;line-height:1.6;color:var(--muted)}
+  .benefit-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:0.5rem}
+  .benefit-dot.teal{background:var(--accent)}
+
+  /* OBJECTIVES */
+  .obj-tabs{display:flex;gap:0;border-bottom:1px solid rgba(26,18,7,0.1)}
+  .obj-tab{
+    background:none;border:none;padding:0.75rem 1.5rem;cursor:pointer;
+    font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--muted);
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.2s;
+  }
+  .obj-tab.active{color:var(--ink);border-bottom-color:var(--red)}
+  .obj-content{
+    padding:2rem;background:var(--paper2);
+    border:1px solid rgba(26,18,7,0.08);border-top:none;min-height:200px;
+  }
+  .obj-list{list-style:none}
+  .obj-list li{
+    display:flex;align-items:flex-start;gap:0.75rem;
+    padding:0.6rem 0;font-size:1rem;line-height:1.6;color:var(--muted);
+    border-bottom:1px solid rgba(26,18,7,0.05);
+  }
+  .obj-list li:last-child{border-bottom:none}
+  .obj-list li::before{content:'→';color:var(--red);flex-shrink:0}
+
+  /* FIGURES */
+  .figures-nav{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem}
+  .fig-btn{
+    background:none;border:1px solid rgba(26,18,7,0.15);
+    padding:0.5rem 1.25rem;cursor:pointer;
+    font-family:'Cormorant Garamond',serif;font-size:1rem;
+    color:var(--muted);transition:all 0.2s;
+  }
+  .fig-btn:hover,.fig-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .figure-display{
+    background:var(--paper2);border:1px solid rgba(26,18,7,0.08);
+    padding:2.5rem;min-height:400px;position:relative;overflow:hidden;
+  }
+  .figure-display::after{
+    content:attr(data-num);position:absolute;right:1.5rem;top:1rem;
+    font-family:'DM Mono',monospace;font-size:5rem;
+    color:rgba(26,18,7,0.04);line-height:1;
+  }
+  .figure-title{font-size:2rem;font-weight:300;color:var(--ink);margin-bottom:0.5rem;letter-spacing:-0.02em}
+  .figure-tag{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--red);margin-bottom:1.5rem;display:block}
+  .steps-list{list-style:none}
+  .step-item{
+    display:flex;gap:1.5rem;margin-bottom:1.25rem;
+    opacity:0;animation:stepIn 0.4s ease both;
+  }
+  .step-num{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--red);min-width:28px;padding-top:0.1rem}
+  .step-text{font-size:0.95rem;line-height:1.7;color:var(--muted)}
+  @keyframes stepIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+
+  /* QUOTE */
+  .quote-block{border-left:3px solid var(--red);padding:1.5rem 2rem;margin:3rem 0;background:linear-gradient(90deg,rgba(192,57,43,0.04),transparent)}
+  .quote-text{font-size:1.4rem;font-style:italic;font-weight:300;line-height:1.6;color:var(--ink);margin-bottom:0.75rem}
+  .quote-author{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--red)}
+
+  /* DIVIDER */
+  .divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(26,18,7,0.12) 20%,rgba(26,18,7,0.12) 80%,transparent)}
+
+  /* FOOTER */
+  footer{
+    position:relative;z-index:1;background:var(--ink);
+    color:var(--paper);padding:4rem 2rem;text-align:center;
+  }
+  .footer-kanji{font-family:'Noto Serif JP',serif;font-size:4rem;color:rgba(253,248,240,0.05);display:block;margin-bottom:1rem}
+  .footer-title{font-size:1.8rem;font-weight:300;margin-bottom:0.5rem;letter-spacing:-0.01em}
+  .footer-author{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(253,248,240,0.4);margin-bottom:0.5rem;margin-top:2.5rem}
+  .footer-name{font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:600;font-style:italic;color:var(--red);display:block;margin-bottom:0.25rem;letter-spacing:-0.01em}
+  .footer-role{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(253,248,240,0.3)}
+  .footer-line{width:40px;height:1px;background:rgba(253,248,240,0.2);margin:2rem auto}
+  .footer-credits{font-size:0.85rem;color:rgba(253,248,240,0.3);line-height:1.7}
+
+  /* SECTION WRAPPER */
+  .section-wrapper{position:relative;z-index:1}
+
+  /* H3 helper */
+  .timeline-heading{font-size:1.5rem;font-weight:300;margin-bottom:2rem;letter-spacing:-0.01em;color:var(--ink)}
+  .materials-heading{font-size:1.3rem;font-weight:400;margin-bottom:1rem;letter-spacing:-0.01em;margin-top:3rem;color:var(--ink)}
+
+  @media(max-width:640px){
+    .nav-items{display:none}
+    .benefits-grid{grid-template-columns:1fr}
+    .timeline-item{grid-template-columns:80px 1fr;gap:1rem}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="progress-bar"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">折り紙</div>
+    <ul class="nav-items">
+      <li><button onclick="scrollTo('inicio')" data-section="inicio">Inicio</button></li>
+      <li><button onclick="scrollTo('historia')" data-section="historia">Historia</button></li>
+      <li><button onclick="scrollTo('beneficios')" data-section="beneficios">Beneficios</button></li>
+      <li><button onclick="scrollTo('objetivos')" data-section="objetivos">Objetivos</button></li>
+      <li><button onclick="scrollTo('figuras')" data-section="figuras">Figuras</button></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="inicio" class="hero">
+    <div class="hero-kanji">折紙</div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <span class="hero-tag">Guía Interactiva · Museo del Juego · 2009–10</span>
+
+      <!-- Crane SVG -->
+      <svg class="crane-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="100,20 60,80 100,70 140,80" fill="#c0392b" opacity="0.9"/>
+        <polygon points="100,70 60,80 100,120" fill="#8B2317" opacity="0.8"/>
+        <polygon points="100,70 140,80 100,120" fill="#c0392b" opacity="0.7"/>
+        <polygon points="100,120 60,80 30,140" fill="#8B2317" opacity="0.85"/>
+        <polygon points="100,120 140,80 170,140" fill="#c0392b" opacity="0.75"/>
+        <polygon points="100,120 85,165 100,155 115,165" fill="#8B2317" opacity="0.9"/>
+        <polygon points="100,20 90,35 100,30 110,35" fill="#d45f50" opacity="0.6"/>
+      </svg>
+
+      <h1 class="hero-title">Papiro<em>flexia</em><br>&amp; Origami</h1>
+      <p class="hero-subtitle">折り紙 — El arte del papel plegado</p>
+      <p class="hero-desc">Arte japonés milenario del plegado de papel, sin tijeras ni pegamento, donde una simple hoja se transforma en formas que imitan la realidad.</p>
+      <button class="hero-scroll" onclick="scrollTo('historia')">
+        <span>Explorar</span>
+        <span>↓</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- HISTORIA -->
+  <div id="historia" class="section-wrapper">
+    <section class="section">
+      <p class="section-label">01 · Historia</p>
+      <h2 class="section-title">Un arte de<br /><em>milenios</em></h2>
+      <p class="body-text">El origami es un arte de origen japonés donde el papel y las manos son los únicos instrumentos. Con el tiempo evolucionó de simples figuras geométricas hasta obras de gran complejidad, fusionando las tradiciones orientales y occidentales en un solo lenguaje universal.</p>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-num">01</div>
+          <div class="card-title">Origami</div>
+          <p class="card-text">Arte japonés del plegado sin tijeras ni pegamento. Sólo papel y manos crean cuerpos geométricos y figuras que imitan la naturaleza.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">02</div>
+          <div class="card-title">Kirigami</div>
+          <p class="card-text">El arte de cortar el papel directamente con tijeras, sin dibujo previo. Técnica creativa que produce modelos decorativos y arquitectónicos.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03</div>
+          <div class="card-title">Maquigami</div>
+          <p class="card-text">Técnica de rasgar, unir, doblar y arrugar el papel únicamente con las manos. Su nombre deriva del quechua «maqui» (manos).</p>
+        </div>
+      </div>
+
+      <div class="quote-block">
+        <p class="quote-text">"Un mago es capaz de convertir las hojas de papel en pájaros."</p>
+        <span class="quote-author">— Katsuhita Hokuasi</span>
+      </div>
+
+      <h3 class="timeline-heading">Línea del tiempo</h3>
+      <div class="timeline" id="timeline">
+        <div class="timeline-item">
+          <div class="timeline-year">S. I–V</div>
+          <div class="timeline-content"><h3>Origen del Papel</h3><p>El papel se desarrolla en China. El arte del plegado nace de forma natural al manipular el material.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">751 d.C.</div>
+          <div class="timeline-content"><h3>Llegada al Mundo Árabe</h3><p>Prisioneros chinos en Samarcanda transmiten los secretos del papel. Los árabes, por motivos religiosos, desarrollan formas geométricas.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">S. XIII</div>
+          <div class="timeline-content"><h3>Marco Polo &amp; Europa</h3><p>El origami llega a Occidente a través de Marco Polo, aunque los europeos prefirieron el pergamino durante siglos.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1880</div>
+          <div class="timeline-content"><h3>Nace la palabra «Origami»</h3><p>El vocablo Origami se formaliza a partir de «oru» (plegar) y «kami» (papel). España adopta el término papiroflexia.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1878</div>
+          <div class="timeline-content"><h3>Exposición Universal de París</h3><p>Durante el Período Meiji se fusionan los conocimientos orientales y occidentales creando el origami moderno.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1950s</div>
+          <div class="timeline-content"><h3>Akira Yoshizawa &amp; Sam Randlett</h3><p>Crean un código internacional de dobleces. El origami renace como arte creativo de alcance mundial.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">1958</div>
+          <div class="timeline-content"><h3>Origami USA</h3><p>Se funda FOCA (Friends of Origami Center of América). Surgen grupos en Francia (1978) y España (1981).</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-year">Hoy</div>
+          <div class="timeline-content"><h3>Período Heisei</h3><p>El origami es reconocido como arte entre las aficiones intelectuales y científicas. El Dr. Robert Lang desarrolla el origami computacional.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- BENEFICIOS -->
+  <div id="beneficios" class="section-wrapper">
+    <section class="section">
+      <p class="section-label">02 · Ventajas</p>
+      <h2 class="section-title">Beneficios<br />del <em>plegado</em></h2>
+      <p class="body-text">La papiroflexia no es sólo entretenimiento: desarrolla capacidades cognitivas, físicas y emocionales en quienes la practican, desde bebés hasta adultos. Según la filosofía oriental, aporta calma y paciencia como rasgo común de las terapias manuales.</p>
+
+      <div class="benefits-grid">
+        <div class="benefit-group">
+          <h3>Factores Físicos</h3>
+          <div class="benefit-item"><div class="benefit-dot"></div><span>Desarrollo de la habilidad manual y psicomotricidad fina</span></div>
+          <div class="benefit-item"><div class="benefit-dot"></div><span>Desarrollo de la concepción volumétrica</span></div>
+          <div class="benefit-item"><div class="benefit-dot"></div><span>Coordinación de movimientos</span></div>
+          <div class="benefit-item"><div class="benefit-dot"></div><span>Desarrollo del espíritu creativo</span></div>
+          <div class="benefit-item"><div class="benefit-dot"></div><span>Facilidad para seguir instrucciones</span></div>
+          <div class="benefit-item"><div class="benefit-dot"></div><span>Desarrollo de la sociabilidad y trabajo en equipo</span></div>
+        </div>
+        <div class="benefit-group">
+          <h3>Factores Cognitivos</h3>
+          <div class="benefit-item"><div class="benefit-dot teal"></div><span>Comprensión de conceptos geométricos</span></div>
+          <div class="benefit-item"><div class="benefit-dot teal"></div><span>Visualización de cuerpos geométricos</span></div>
+          <div class="benefit-item"><div class="benefit-dot teal"></div><span>Desarrollo de la agilidad mental</span></div>
+          <div class="benefit-item"><div class="benefit-dot teal"></div><span>Formación de estrategias para resolver problemas lógicos</span></div>
+          <div class="benefit-item"><div class="benefit-dot teal"></div><span>Estimula la memoria, imaginación y pensamiento</span></div>
+          <div class="benefit-item"><div class="benefit-dot teal"></div><span>Fomenta la curiosidad científica y matemática</span></div>
+        </div>
+      </div>
+
+      <div class="cards-grid" style="margin-top:2rem">
+        <div class="card">
+          <div class="card-num emoji">🧠</div>
+          <div class="card-title">Psicología</div>
+          <p class="card-text">Estudios en universidades israelíes muestran que doblar papel estimula a estudiantes con déficit atencional. Usado en terapias de niños con hiperactividad.</p>
+        </div>
+        <div class="card">
+          <div class="card-num emoji">📐</div>
+          <div class="card-title">Geometría</div>
+          <p class="card-text">El origami conecta la realidad con las matemáticas: los pliegues son operaciones de simetría. Se han demostrado teoremas y resuelto ecuaciones de 3er grado con papel.</p>
+        </div>
+        <div class="card">
+          <div class="card-num emoji">👶</div>
+          <div class="card-title">Primera Infancia</div>
+          <p class="card-text">El entrenamiento de los dedos desde bebé acelera la maduración cerebral y el desarrollo bilateral del cerebro, aprovechando su mayor plasticidad.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- OBJETIVOS -->
+  <div id="objetivos" class="section-wrapper">
+    <section class="section">
+      <p class="section-label">03 · Objetivos Didácticos</p>
+      <h2 class="section-title">Metas del<br /><em>taller</em></h2>
+      <p class="body-text">Esta unidad didáctica plantea tres tipos de objetivos que guían el proceso de aprendizaje de la papiroflexia en el ámbito educativo.</p>
+
+      <div class="obj-tabs">
+        <button class="obj-tab active" onclick="showObj(this,'conceptuales')">Conceptuales</button>
+        <button class="obj-tab" onclick="showObj(this,'procedimentales')">Procedimentales</button>
+        <button class="obj-tab" onclick="showObj(this,'actitudinales')">Actitudinales</button>
+      </div>
+      <div class="obj-content">
+        <ul class="obj-list" id="obj-conceptuales">
+          <li>Conocer diferentes técnicas para el manejo del papel.</li>
+          <li>Adquirir los conocimientos necesarios para la realización de las figuras propuestas.</li>
+          <li>Conocer las diferentes posibilidades que nos ofrece este arte.</li>
+          <li>Ser conscientes de la posibilidad de realizar objetos decorativos nosotros mismos.</li>
+        </ul>
+        <ul class="obj-list" id="obj-procedimentales" style="display:none">
+          <li>Aplicar las técnicas adquiridas de manejo del papel a lo largo del proceso.</li>
+          <li>Practicar la realización de las diferentes figuras con el profesor.</li>
+          <li>Memorizar los diferentes pasos a seguir en el proceso de realización.</li>
+          <li>Realizar correctamente las figuras establecidas.</li>
+        </ul>
+        <ul class="obj-list" id="obj-actitudinales" style="display:none">
+          <li>Fomentar la comunicación y coordinación entre los compañeros.</li>
+          <li>Aumentar la motivación de los alumnos a la hora de realizar manualidades.</li>
+          <li>Fomentar el reciclaje utilizando materiales de desecho para la realización de las figuras.</li>
+          <li>Desarrollar la creatividad de los alumnos.</li>
+        </ul>
+      </div>
+
+      <h3 class="materials-heading">Materiales necesarios</h3>
+      <p class="body-text">Más que herramientas, es imprescindible una <strong>superficie lisa</strong> para trabajar. Se utilizan folios reciclados para practicar y papel de colores para la figura final. Pinturas y rotuladores permiten personalizar las creaciones. Fotocopias con los pasos facilitan la memorización cuando se trabaja en grupos de tres alumnos.</p>
+    </section>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FIGURAS -->
+  <div id="figuras" class="section-wrapper">
+    <section class="section">
+      <p class="section-label">04 · Taller de Construcción</p>
+      <h2 class="section-title">Figuras<br /><em>paso a paso</em></h2>
+      <p class="body-text">Selecciona una figura y sigue cada paso con paciencia. Recuerda: pasa la uña en cada doblez para definirlo bien, y trabaja siempre sobre una superficie lisa.</p>
+
+      <div class="figures-nav">
+        <button class="fig-btn active" onclick="showFig(this,0)">El Vaso</button>
+        <button class="fig-btn" onclick="showFig(this,1)">El Barco</button>
+        <button class="fig-btn" onclick="showFig(this,2)">La Pajarita</button>
+        <button class="fig-btn" onclick="showFig(this,3)">Dado de Papel</button>
+        <button class="fig-btn" onclick="showFig(this,4)">Sombrero Samurái</button>
+      </div>
+
+      <div class="figure-display" id="figure-display" data-num="01">
+        <!-- Populated by JS -->
+      </div>
+
+      <p class="section-label" style="margin-top:3rem">Consejos del profesor</p>
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-num emoji">💡</div>
+          <div class="card-title">Dobleces precisos</div>
+          <p class="card-text">Pasa la uña en cada doblez para que quede bien definido. La precisión desde el inicio determina el resultado final.</p>
+        </div>
+        <div class="card">
+          <div class="card-num emoji">✂️</div>
+          <div class="card-title">Cortes limpios</div>
+          <p class="card-text">Humedece ligeramente la zona a cortar, apóyate en el borde de una mesa y desliza para obtener un corte perfecto sin salientes.</p>
+        </div>
+        <div class="card">
+          <div class="card-num emoji">🔄</div>
+          <div class="card-title">Memorización</div>
+          <p class="card-text">Asocia cada figura intermedia con objetos conocidos: un sobre de correos, un molinillo, una piraña, un barco velero.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-kanji">折り紙</span>
+    <div class="footer-title">Guía Interactiva de Papiroflexia</div>
+    <div style="margin-top:2.5rem">
+      <div class="footer-author">Autora de esta guía interactiva</div>
+      <span class="footer-name">Juliana Henao</span>
+      <div class="footer-role">Guía Interactiva Digital · 2026</div>
+    </div>
+    <div class="footer-line"></div>
+    <div class="footer-credits">
+      Basado en la Unidad Didáctica: Papiroflexia<br/>
+      Museo del Juego · D. Algaba, M. Arenas, C. Barragán, D. Bores, A. Pereda, M. Sánchez<br/>
+      Curso 2009–10
+    </div>
+  </footer>
+
+</div><!-- /.app -->
+
+<script>
+/* ── DATA ─────────────────────────────────────────────── */
+const figures = [
+  {
+    name:"El Vaso", tag:"Nivel Básico",
+    steps:[
+      "Toma una esquina de la hoja y únela con uno de los lados, formando un triángulo.",
+      "Con el trozo sobrante del triángulo, dóblalo, repásalo bien y córtalo para formar un cuadrado. Luego vuelve a formar el triángulo.",
+      "Toma las dos esquinas del lado largo del triángulo y llévalas doblándolas al lado contrario.",
+      "Repite la misma operación con la otra esquina.",
+      "Te quedarán dos triángulos en forma de solapa; dóblalos hacia fuera a la altura de los dobleces anteriores.",
+      "Al doblar las dos solapas y repasar bien todos los dobleces, ¡tendrás el vaso terminado!"
+    ]
+  },
+  {
+    name:"El Barco", tag:"Nivel Básico",
+    steps:[
+      "Dobla el folio tomando una punta y haciendo un cuadrado.",
+      "Corta el rectángulo sobrante. Dobla el cuadrado por la mitad, dejando un rectángulo.",
+      "Dobla el rectángulo sobrante hacia fuera, hacia el rectángulo — los dos lados.",
+      "Mete lo que sobra de los bordes del rectángulo hacia dentro del triángulo.",
+      "Toma dos puntas del lado largo del rectángulo y haz un triángulo.",
+      "Dobla el gorro en sentido contrario al que lo abriste, obteniendo un cuadrado.",
+      "Dobla el cuadrado y junta las puntas, quedando un cuadrado.",
+      "Abre las dos partes del triángulo como si fuera un gorrito.",
+      "Vuelve a abrir el triángulo obteniendo otro sombrero.",
+      "Tira de las puntas hacia abajo.",
+      "Finalmente, dobla el sombrero al lado contrario del que abriste. ¡Tu barco está listo!"
+    ]
+  },
+  {
+    name:"La Pajarita", tag:"Nivel Intermedio — 15×15 cm",
+    steps:[
+      "Pliega y despliega el papel para marcar las 2 diagonales.",
+      "Gira el cuadrado 45° hacia la derecha y dobla sobre el centro las 3 puntas indicadas.",
+      "Dobla hacia atrás la punta más alta.",
+      "Baja las cuatro nuevas puntas hacia el centro.",
+      "Dale la vuelta a la figura completamente.",
+      "Dobla la punta de abajo hacia la de arriba.",
+      "Saca las 2 puntas interiores haciéndolas girar hacia el exterior.",
+      "Dobla hacia abajo la punta superior.",
+      "Dobla la mitad derecha sobre la mitad izquierda, apartando el cuadrado de arriba hacia la izquierda.",
+      "Saca de nuevo la punta interior haciéndola girar hacia el exterior.",
+      "¡Tu pajarita ha tomado forma! Ajusta las alas y la cola con cuidado."
+    ]
+  },
+  {
+    name:"Dado de Papel", tag:"Nivel Intermedio",
+    steps:[
+      "Construye un cuadrado marcando todas las diagonales y horizontales.",
+      "Dobla el cuadrado por la mitad.",
+      "Vuelve a doblar por la mitad.",
+      "Levanta la diagonal que queda visible tal como indica la figura.",
+      "Repite la operación con el otro lado, obteniendo finalmente un triángulo.",
+      "Toma los vértices de la hipotenusa y llévalos al vértice superior.",
+      "Realiza la misma operación con el lado contrario.",
+      "Toma los vértices de derecha e izquierda y llévalos al punto central.",
+      "Repite con el lado contrario.",
+      "Dobla ambos pliegues del vértice superior hacia el punto central; mételos en las bolsas laterales.",
+      "Sopla por el vértice superior apretando los cuatro puntos centrales. ¡Obtienes un dado de papel!"
+    ]
+  },
+  {
+    name:"Sombrero Samurái", tag:"Nivel Intermedio",
+    steps:[
+      "Obtén un cuadrado a partir de un folio blanco.",
+      "Toma dos vértices opuestos y dobla formando un triángulo.",
+      "Desde el punto medio de los catetos del triángulo, dobla hasta la mitad de la hipotenusa.",
+      "Obtendrás un cuadrado; dobla los picos llevándolos de vértice a vértice contrario.",
+      "Sobre los triángulos obtenidos, realiza la misma operación de vértice a vértice contrario.",
+      "Dobla la primera parte del ala inferior sin llegar del todo a los vértices.",
+      "Ahora dobla llegando al vértice.",
+      "Finalmente, toma el otro lado y llévalo hasta el vértice contrario. ¡Tu sombrero samurái está listo!"
+    ]
+  }
+];
+
+/* ── FIGURE RENDERER ───────────────────────────────────── */
+let currentFig = 0;
+
+function renderFigure(idx) {
+  const fig = figures[idx];
+  const display = document.getElementById('figure-display');
+  display.setAttribute('data-num', String(idx+1).padStart(2,'0'));
+  let stepsHTML = fig.steps.map((s,i) => `
+    <li class="step-item" style="animation-delay:${i*0.05+0.05}s">
+      <span class="step-num">${String(i+1).padStart(2,'0')}.</span>
+      <span class="step-text">${s}</span>
+    </li>`).join('');
+  display.innerHTML = `
+    <div class="figure-title">${fig.name}</div>
+    <span class="figure-tag">${fig.tag}</span>
+    <ol class="steps-list">${stepsHTML}</ol>`;
+}
+
+function showFig(btn, idx) {
+  document.querySelectorAll('.fig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFig = idx;
+  renderFigure(idx);
+}
+
+/* ── OBJECTIVES ────────────────────────────────────────── */
+function showObj(btn, key) {
+  document.querySelectorAll('.obj-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['conceptuales','procedimentales','actitudinales'].forEach(k => {
+    document.getElementById('obj-'+k).style.display = k===key ? 'block' : 'none';
+  });
+}
+
+/* ── SCROLL ──────────────────────────────────────────── */
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth'});
+}
+
+/* ── PROGRESS & TIMELINE ───────────────────────────────── */
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress-bar').style.width = (scrollTop/docH*100)+'%';
+
+  // Animate timeline
+  document.querySelectorAll('.timeline-item').forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.85) {
+      el.classList.add('visible');
+    }
+  });
+}, {passive:true});
+
+/* ── INIT ──────────────────────────────────────────────── */
+renderFigure(0);
+</script>
+</body>
+</html>
